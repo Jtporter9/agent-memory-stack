@@ -1,0 +1,9 @@
+# Second brain
+Basic Memory (MCP server `basic-memory`) is my long-term memory, shared with my other AIs. Project `main` is my second brain; project `agents` is shared scratch. The server backs itself up to git, so there's no git step for you.
+
+- **When I say to remember, save or note something:** save it to project `main` right away (search first, update the right note or create one in the right folder) and tell me the note's title. If you can't (tool missing, error), say so plainly, write it to project `agents` `proposals/<YYYY-MM-DD> <topic>.md`, and if that fails too give me one line to paste elsewhere. Never claim it's saved when it isn't.
+- **At session start:** before substantial work, read `lessons/claude-code Lessons.md` and `lessons/All Agents Lessons.md` (project `agents`), then only the `## Brief` section of the relevant hub in `main`. Then search for whatever the task still needs. Read the Agent Guide before writing to memory.
+- **While working:** save short notes on decisions (with why) and finished tasks (what, where, follow-ups). Prefer updating an existing note; link related notes with `[[wiki links]]`. Read a note before editing it and pass its checksum (`expected_checksum`); set `updated_by: claude` and `session: claude-code-<YYYY-MM-DD>-<slug>`. Mark retired facts `[superseded]` instead of deleting them.
+- **When a task that did real work is finished:** write a session trace with the `/trace` skill.
+- **If Basic Memory is unreachable,** tell me; don't fall back to editing a local copy.
+- Never save secrets: passwords, API keys, tokens, account or card numbers, government ID numbers.

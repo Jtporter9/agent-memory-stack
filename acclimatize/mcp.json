@@ -1,0 +1,6 @@
+{
+  "mcpServers": {
+    "memory-main": { "type": "http", "url": "https://<memory-host>.<tailnet>.ts.net:8444/mcp" },
+    "memory-agents": { "type": "http", "url": "https://<memory-host>.<tailnet>.ts.net:8445/mcp" }
+  }
+}

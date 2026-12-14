@@ -1,0 +1,7 @@
+# Basic Memory server state (SQLite index, config) is rebuildable and never committed
+state/
+state-ro/
+state-agents/
+.DS_Store
+.obsidian/workspace*.json
+.trash/

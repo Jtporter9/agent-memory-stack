@@ -1,0 +1,11 @@
+[Unit]
+Description=Acclimatize weekly memory pass
+After=network-online.target tailscaled.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=acclimatize
+ExecStart=/opt/acclimatize/run.sh weekly
+TimeoutStartSec=2h
+Nice=10

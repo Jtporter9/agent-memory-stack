@@ -1,0 +1,7 @@
+[Unit]
+Description=Acclimatize weekly deep pass
+[Timer]
+OnCalendar=Sun *-*-* 04:13:00
+Persistent=true
+[Install]
+WantedBy=timers.target

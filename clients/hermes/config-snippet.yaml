@@ -1,0 +1,18 @@
+# ~/.hermes/config.yaml: memory MCP server for an agent you run (writes main, no delete/move).
+# Validate after editing with: hermes mcp list
+mcp_servers:
+  basic_memory:
+    url: "https://<memory-host>.<tailnet>.ts.net/mcp"
+    tools:
+      include: [bm_search, bm_read, bm_context, bm_list, bm_find, bm_schema, bm_project, bm_man, bm_write, bm_edit]
+
+# For an agent you DON'T fully trust: main read-only + writable agents project.
+# mcp_servers:
+#   basic_memory:
+#     url: "https://<memory-host>.<tailnet>.ts.net:8444/mcp"     # basic-memory-ro (--project main, :ro mount)
+#     tools:
+#       include: [bm_search, bm_read, bm_context, bm_list, bm_find, bm_schema, bm_project, bm_man]
+#   basic_memory_agents:
+#     url: "https://<memory-host>.<tailnet>.ts.net:8445/mcp"     # basic-memory-agents (--project agents)
+#     tools:
+#       include: [bm_search, bm_read, bm_context, bm_list, bm_find, bm_schema, bm_project, bm_man, bm_write, bm_edit]

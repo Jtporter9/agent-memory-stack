@@ -1,0 +1,61 @@
+#!/bin/bash
+# Snapshot both Basic Memory projects (main/ and agents/) to a private GitHub repo.
+# - Refuses to commit if gitleaks finds a secret in the staged changes, and alerts.
+# - Commit message lists each changed file with its frontmatter updated_by (audit log).
+# - Never force-pushes; on a rebase conflict it aborts and doesn't push.
+# Install: /usr/local/bin/bm-git-backup, run by bm-git-backup.timer as the vault owner.
+set -u
+REPO=/srv/basic-memory                              # git root holding main/ and agents/
+NTFY_URL="http://127.0.0.1:8090/basic-memory"       # EDIT ME: ntfy topic URL, or "" to disable
+
+alert() {
+  logger -t bm-git-backup -p user.err "$1"
+  echo "bm-git-backup: $1" >&2
+  [ -n "$NTFY_URL" ] && curl -s -m 15 -H "Title: Memory snapshot problem" -H "Tags: warning" \
+    -d "$1" "$NTFY_URL" >/dev/null 2>&1 || true
+}
+
+exec 9>/tmp/bm-git-backup.lock
+flock -n 9 || exit 0
+cd "$REPO" || { alert "repo $REPO missing"; exit 1; }
+
+git add -A
+if ! git diff --cached --quiet; then
+  report=$(mktemp)
+  if ! gitleaks protect --staged --redact --no-banner -f json -r "$report" >/dev/null 2>&1; then
+    hits=$(python3 -c 'import json,sys
+try: f=json.load(open(sys.argv[1]))
+except Exception: f=[]
+print("; ".join(sorted({x["RuleID"]+" in "+x["File"] for x in f})) or "gitleaks failed")' "$report")
+    rm -f "$report"
+    git reset -q
+    alert "secret scan blocked the snapshot, nothing committed: $hits"
+    exit 1
+  fi
+  rm -f "$report"
+
+  body=""; authors=""
+  while IFS=$'\t' read -r st path rest; do
+    [ -n "${rest:-}" ] && path=$rest          # renames: R100<TAB>old<TAB>new
+    who=""
+    if [ "${st:0:1}" != "D" ] && [ -f "$path" ]; then
+      who=$(awk 'NR==1 && $0!="---"{exit} NR>1 && $0=="---"{exit} /^updated_by:/{sub(/^updated_by:[ \t]*/,""); gsub(/["\047]/,""); print; exit}' "$path")
+    fi
+    body+="${st:0:1} $path${who:+ (updated_by: $who)}"$'\n'
+    [ -n "$who" ] && authors+="$who"$'\n'
+  done < <(git diff --cached --name-status)
+  n=$(git diff --cached --name-only | wc -l)
+  by=$(printf '%s' "$authors" | sort -u | paste -sd, -)
+  git commit -q -F - <<EOF
+Snapshot $(date '+%Y-%m-%d %H:%M'): $n file(s)${by:+ by $by}
+
+$body
+EOF
+fi
+
+if ! git pull --rebase -q; then
+  git rebase --abort 2>/dev/null
+  alert "pull --rebase conflict; not pushing"
+  exit 1
+fi
+git push -q || { alert "git push failed"; exit 1; }

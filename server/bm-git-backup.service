@@ -1,0 +1,9 @@
+[Unit]
+Description=Snapshot Basic Memory vault to GitHub
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=<vault-user>
+ExecStart=/usr/local/bin/bm-git-backup

@@ -1,0 +1,46 @@
+# Basic Memory MCP servers
+# Reachable only on loopback; Tailscale Serve exposes it to the tailnet.
+services:
+  basic-memory:
+    image: ghcr.io/basicmachines-co/basic-memory:1.0.0
+    container_name: basic-memory
+    restart: unless-stopped
+    command: ["basic-memory", "mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000", "--path", "/mcp"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - /srv/basic-memory/main:/app/data/basic-memory
+      - /srv/basic-memory/agents:/app/data/agents
+      - /srv/basic-memory/state:/home/appuser/.basic-memory
+    environment:
+      - TZ=<your-timezone>
+
+  # Agents' view of memory (optional, for agents you don't run yourself).
+  # Basic Memory doesn't fail on a read-only mount: it indexes the write and silently drops the file.
+  # So each container serves ONE project (--project), and clients get only read tools on basic-memory-ro.
+  # Each has its own state dir so it never touches the main index.
+  basic-memory-ro:
+    image: ghcr.io/basicmachines-co/basic-memory:1.0.0
+    container_name: basic-memory-ro
+    restart: unless-stopped
+    command: ["basic-memory", "mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000", "--path", "/mcp", "--project", "main"]
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - /srv/basic-memory/main:/app/data/basic-memory:ro
+      - /srv/basic-memory/state-ro:/home/appuser/.basic-memory
+    environment:
+      - TZ=<your-timezone>
+
+  basic-memory-agents:
+    image: ghcr.io/basicmachines-co/basic-memory:1.0.0
+    container_name: basic-memory-agents
+    restart: unless-stopped
+    command: ["basic-memory", "mcp", "--transport", "streamable-http", "--host", "0.0.0.0", "--port", "8000", "--path", "/mcp", "--project", "agents"]
+    ports:
+      - "127.0.0.1:8002:8000"
+    volumes:
+      - /srv/basic-memory/agents:/app/data/agents
+      - /srv/basic-memory/state-agents:/home/appuser/.basic-memory
+    environment:
+      - TZ=<your-timezone>
