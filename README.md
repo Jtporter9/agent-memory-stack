@@ -6,6 +6,12 @@ Every AI you use (Claude chat, Claude Code, Hermes agents, Grok, Gemini, local m
 
 > This repo documents one working personal setup and ships the configs, scripts and prompts as generic templates. All hostnames, names and paths are placeholders. Want to copy it? Start with **[HANDOFF.md](HANDOFF.md)**.
 
+## What it looks like
+
+![A real vault of about 270 notes as a mind map: every note is a node, every wiki link an edge](docs/screenshots/mind-map.png)
+
+*A real vault of about 270 notes in the graph view of an optional [Quartz](https://quartz.jzhao.xyz/) site, served privately behind Cloudflare Access. Each dot is a note and each line is a `[[wiki link]]`. The clusters are hub notes and the notes that link to them.*
+
 ## What it does
 
 - **One memory, every AI.** Say "remember this" in any chat, Claude Code session or agent and it lands in your second brain, or the AI says plainly that it couldn't save it.
