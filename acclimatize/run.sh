@@ -2,7 +2,8 @@
 # Acclimatize: nightly/weekly memory consolidation (Memory Dreaming Upgrade Phase 4).
 # Claude edits a vault checkout (main/ only) and writes agents notes via MCP; this script
 # does all git work: it refuses deletions, changes outside main/ and guarded paths, runs
-# gitleaks, pushes dream/<date>-<mode> and opens a PR for the owner. Never touches the live vault.
+# gitleaks, pushes dream/<date>-<mode> and opens a PR (merged automatically if AUTO_MERGE=1).
+# Never touches the live vault.
 # Tokens: /etc/acclimatize/{claude-token,github-token} (root:acclimatize 640); Claude is denied reads there.
 # Usage: run.sh nightly|weekly [--dry-run] [--since YYYY-MM-DD]
 set -uo pipefail
@@ -99,5 +100,22 @@ URL=$(gh pr create -R "$REPO" --base main --head "$BRANCH" --title "$TITLE" --bo
 
 Dream report: \`dreams/$DATE Dream Report.md\` in the agents project. Merge to apply; the memory server pulls within 15 minutes.")
 echo "PR: $URL"
-notify "Dream PR ready" mountain "$URL" "$TITLE (tap to review and merge)"
+
+# Optional auto-merge: set AUTO_MERGE=1 to merge the PR once the guard rails above have passed.
+# If GitHub can't merge cleanly (main moved during the run), the PR is left open.
+AUTO_MERGE=${AUTO_MERGE:-0}
+if [ "$AUTO_MERGE" = 1 ]; then
+  state=UNKNOWN
+  for _ in 1 2 3 4 5 6; do
+    state=$(gh pr view "$URL" -R "$REPO" --json mergeable -q .mergeable 2>/dev/null || echo UNKNOWN)
+    [ "$state" != UNKNOWN ] && break; sleep 5
+  done
+  if [ "$state" = MERGEABLE ] && gh pr merge "$URL" -R "$REPO" --merge --delete-branch; then
+    notify "Dream merged" mountain "$URL" "$TITLE. Live within 15 minutes. See Needs the owner in the dream report."
+  else
+    notify "Dream PR needs a merge" warning "$URL" "$TITLE: couldn't auto-merge (mergeable=$state)."
+  fi
+else
+  notify "Dream PR ready" mountain "$URL" "$TITLE (tap to review and merge)"
+fi
 echo "$DATE" > "$STATE/last-$MODE"

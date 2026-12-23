@@ -54,7 +54,7 @@ Every AI you use (Claude chat, Claude Code, Hermes agents, Grok, Gemini, local m
 2. **During work:** save decisions and finished work as short notes; when the human says "remember X", save it to `main` immediately and reply with the note title.
 3. **Session end:** write a ≤25-line **trace** to `agents/sessions/<agent>/<date> <slug>.md` (goal, what worked `[lesson]`, what failed `[issue]`, facts learned `[fact]`, notes touched).
 4. **Overnight:** Acclimatize consolidates (see below).
-5. **Morning:** a push notification links to the dream PR; merge it and the server pulls it within 15 minutes.
+5. **Morning:** a push notification links to the dream PR. Merge it, or set `AUTO_MERGE=1` in `run.sh` so it merges itself once the safety checks pass. The server pulls it within 15 minutes.
 
 ## Acclimatize (the dream job)
 
