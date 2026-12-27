@@ -19,6 +19,18 @@ Every AI you use (Claude chat, Claude Code, Hermes agents, Grok, Gemini, local m
 - **Memory improves overnight.** A scheduled job ("Acclimatize") reads the day's session traces, merges duplicates, retires stale facts, records cross-agent lessons, refreshes the briefs, reviews what agents changed, and proposes its own edits as a **pull request** you approve from your phone.
 - **Nothing is lost.** Every change is snapshotted to git every 15 minutes with who made it, a secret scan runs before every commit, and no agent can delete notes.
 
+## What you need
+
+- A Linux host for the memory server: a small VM or LXC with 2–4 CPUs and 4–6 GB of RAM. Each Basic Memory container uses about 850 MB.
+- Docker with Compose, git and gitleaks on that host, and [Tailscale](https://tailscale.com) on every device.
+- A **private** GitHub repo for the vault.
+- For the nightly job: a machine to run it and a Claude account for Claude Code.
+- Optional: Obsidian and Syncthing to browse the notes, and self-hosted ntfy for notifications.
+
+**Set it up:** follow [HANDOFF.md](HANDOFF.md), or give it to a coding agent. It has nine phases (0–8), most ending in a check. Phases 0 and 1 give you a working shared memory with backups. The nightly job is Phase 6.
+
+> **The memory server has no login.** Keep it on loopback and publish it only to your tailnet. Never port-forward it.
+
 ## Architecture
 
 ```text
@@ -92,6 +104,7 @@ templates/                 Agent Guide, bootstrap prompt, session trace, lessons
 clients/claude-code/       global CLAUDE.md snippet + /trace skill
 clients/hermes/            SOUL.md memory section + MCP config snippet
 docs/lessons-learned.md    things that bit us, so they don't bite you
+docs/screenshots/          images for this README
 ```
 
 ## Lessons learned (short)
