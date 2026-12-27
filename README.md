@@ -8,9 +8,9 @@ Every AI you use (Claude chat, Claude Code, Hermes agents, Grok, Gemini, local m
 
 ## What it looks like
 
-![A real vault of about 270 notes as a mind map: every note is a node, every wiki link an edge](docs/screenshots/mind-map.png)
+![A real vault of about 240 notes as a star map: every star is a note, every line a link, grouped and colored by folder](docs/screenshots/mind-map.png)
 
-*A real vault of about 270 notes in the graph view of an optional [Quartz](https://quartz.jzhao.xyz/) site, served privately behind Cloudflare Access. Each dot is a note and each line is a `[[wiki link]]`. The clusters are hub notes and the notes that link to them.*
+*A real vault of about 240 notes, seen through a private website built on top of this setup and kept behind Cloudflare Access. Each star is a note, each line is a `[[wiki link]]`, and the names are the top-level folders. The website isn't part of this repo; [Quartz](https://quartz.jzhao.xyz/) or Obsidian's graph view gives you a similar map.*
 
 ## What it does
 
